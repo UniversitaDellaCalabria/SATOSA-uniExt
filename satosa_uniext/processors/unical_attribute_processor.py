@@ -53,8 +53,8 @@ class UniAttributeProcessor:
 
         # ESI format
         _regexp_esi = (r'(?P<urn_prefix>urn:schac:personalUniqueCode:int:esi:)?'
-                   'ORGNAME:'
-                   r'(?P<uniqueid>[\w]+)').replace('ORGNAME', orgname)
+                       'ORGNAME:'
+                       r'(?P<uniqueid>[\w]+)').replace('ORGNAME', orgname)
                    
         for uniqueid in personalUniqueCodes:
             if id_string == 'studente':
@@ -114,4 +114,7 @@ class UnicalLegacyAttributeGenerator(BaseProcessor):
 
     def process(self, internal_data, attribute, **kwargs):
         if hasattr(self, attribute) and callable(getattr(self, attribute)):
-            internal_data.attributes[attribute] = getattr(self, attribute)(internal_data.attributes)
+            res = getattr(self, attribute)(internal_data.attributes)
+            # Assegna l'attributo solo se il risultato NON è None o vuoto
+            if res is not None:
+                internal_data.attributes[attribute] = res
