@@ -87,6 +87,30 @@ class UnicalLegacyAttributeGenerator(BaseProcessor):
             return UniAttributeProcessor.matricola(attributes[v],
                                                    id_string='studente')
 
+
+    # GARR - European Student Identifier, same format as uniAuth
+    # (uniauth_saml2_idp/processors/unical_attributes_generator.py)
+    @staticmethod
+    def schacPersonalUniqueCodeESI(matricola_studente, orgname='unical.it'):
+        return 'urn:schac:personalUniqueCode:int:esi:{}:{}'.format(orgname, matricola_studente)
+
+    def schacpersonaluniquecode(self, attributes):
+        """
+        Adds the ESI to the existing schacPersonalUniqueCode values
+        (legacy studente/dipendente codes are kept).
+        Idempotent: an ESI already present is not duplicated.
+        """
+        codes = attributes.get('schacpersonaluniquecode') or attributes.get('schacPersonalUniqueCode')
+        if not codes:
+            return None
+        codes = [codes] if isinstance(codes, str) else list(codes)
+        matricola_studente = UniAttributeProcessor.matricola(codes, id_string='studente')
+        if matricola_studente:
+            esi = self.schacPersonalUniqueCodeESI(matricola_studente)
+            if esi not in codes:
+                codes.append(esi)
+        return codes
+
     def codice_fiscale(self, attributes):
         v = None
         if attributes.get('schacpersonaluniqueid'):
